@@ -4,6 +4,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import {
   TAREFAS_TESTE,
   URL_TAREFAS,
+  URL_USUARIOS,
+  esperarDebounce,
   responderTarefas,
   responderUsuarios,
 } from '@app/core/testing/dados-teste';
@@ -62,6 +64,9 @@ describe('PageDashboard', () => {
     campo.value = 'testes';
     campo.dispatchEvent(new Event('input'));
     await fixture.whenStable();
+    expect(elemento.querySelectorAll('li').length).toBe(4); // ainda dentro do atraso
+    await esperarDebounce();
+    await fixture.whenStable();
     expect(elemento.querySelectorAll('li').length).toBe(1);
   });
 
@@ -70,6 +75,7 @@ describe('PageDashboard', () => {
     const campo = elemento.querySelector<HTMLInputElement>('input')!;
     campo.value = 'xyz';
     campo.dispatchEvent(new Event('input'));
+    await esperarDebounce();
     await fixture.whenStable();
     expect(elemento.textContent).toContain('Nenhuma tarefa encontrada.');
   });
@@ -85,6 +91,19 @@ describe('PageDashboard', () => {
 
     expect(valorDoCartao('Tarefas pendentes')).toBe('1');
     expect(valorDoCartao('Tarefas em andamento')).toBe('2');
+  });
+
+  it('deve mostrar a mensagem de erro e recarregar ao tentar novamente', async () => {
+    http.expectOne({ method: 'GET', url: URL_USUARIOS }).flush([]);
+    http.expectOne({ method: 'GET', url: URL_TAREFAS }).flush('erro', { status: 500, statusText: 'Erro' });
+    await fixture.whenStable();
+
+    expect(elemento.querySelector('[role=alert]')?.textContent).toContain('Não foi possível carregar as tarefas.');
+
+    elemento.querySelector<HTMLButtonElement>('app-mensagem-erro button')!.click();
+    await responderApi();
+    expect(elemento.querySelector('app-mensagem-erro')).toBeNull();
+    expect(elemento.querySelectorAll('li').length).toBe(4);
   });
 
   it('deve alternar a seleção do cartão', async () => {

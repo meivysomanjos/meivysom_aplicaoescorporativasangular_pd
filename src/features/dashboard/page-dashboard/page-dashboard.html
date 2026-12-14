@@ -3,25 +3,25 @@
 <section aria-label="Indicadores" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-6">
   <app-cartao-resumo
     rotulo="Usuários ativos"
-    [valor]="totalUsuariosAtivos()"
+    [valor]="usuarios.totalAtivos()"
     [selecionado]="selecionado() === 'usuarios'"
     (clicado)="alternarSelecao('usuarios')"
   />
   <app-cartao-resumo
     rotulo="Tarefas pendentes"
-    [valor]="totais().pendente"
+    [valor]="tarefas.totais().pendente"
     [selecionado]="selecionado() === 'pendente'"
     (clicado)="alternarSelecao('pendente')"
   />
   <app-cartao-resumo
     rotulo="Tarefas em andamento"
-    [valor]="totais()['em-andamento']"
+    [valor]="tarefas.totais()['em-andamento']"
     [selecionado]="selecionado() === 'em-andamento'"
     (clicado)="alternarSelecao('em-andamento')"
   />
   <app-cartao-resumo
     rotulo="Tarefas concluídas"
-    [valor]="totais().concluida"
+    [valor]="tarefas.totais().concluida"
     [selecionado]="selecionado() === 'concluida'"
     (clicado)="alternarSelecao('concluida')"
   />
@@ -30,10 +30,12 @@
 <section aria-labelledby="titulo-tarefas">
   <h2 id="titulo-tarefas" class="text-xl font-medium mb-2">Tarefas</h2>
 
-  <app-campo-busca rotulo="Buscar tarefa" [valor]="filtro()" (buscar)="atualizarFiltro($event)" />
+  <app-campo-busca rotulo="Buscar tarefa" [valor]="filtro.digitado()" (buscar)="filtro.digitado.set($event)" />
 
-  @if (carregando()) {
+  @if (tarefas.carregando()) {
     <app-indicador-carregando />
+  } @else if (tarefas.erro(); as erro) {
+    <app-mensagem-erro [mensagem]="erro" (tentarNovamente)="carregar()" />
   } @else if (tarefasExibidas().length > 0) {
     <ul class="divide-y">
       @for (item of tarefasExibidas(); track item.tarefa.id) {

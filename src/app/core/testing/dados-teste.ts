@@ -19,6 +19,10 @@ export const TAREFAS_TESTE: readonly Tarefa[] = [
   { id: 4, titulo: 'Escrever testes', descricao: 'Vitest', status: 'pendente', usuarioId: 3 },
 ];
 
+export function esperarDebounce(): Promise<void> {
+  return new Promise((resolver) => setTimeout(resolver, 350));
+}
+
 export function responderUsuarios(http: HttpTestingController): void {
   http.expectOne({ method: 'GET', url: URL_USUARIOS }).flush(USUARIOS_TESTE);
 }

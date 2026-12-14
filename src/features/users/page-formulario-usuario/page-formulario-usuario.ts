@@ -7,7 +7,7 @@ import { MatInput } from '@angular/material/input';
 import { Router, RouterLink } from '@angular/router';
 import { NovoUsuario } from '@app/core/models/usuario.modelo';
 import { NotificacaoServico } from '@app/core/services/notificacao.servico';
-import { UsuarioServico } from '@app/core/services/usuario.servico';
+import { UsuariosStore } from '@app/core/stores/usuarios.store';
 import { semEspacosVazios } from '@shared/validators/sem-espacos-vazios';
 
 @Component({
@@ -20,7 +20,7 @@ export class PageFormularioUsuario implements OnInit {
   readonly id = input<string>();
 
   private readonly fb = inject(NonNullableFormBuilder);
-  private readonly usuarioServico = inject(UsuarioServico);
+  private readonly usuarios = inject(UsuariosStore);
   private readonly notificacao = inject(NotificacaoServico);
   private readonly router = inject(Router);
 
@@ -38,7 +38,7 @@ export class PageFormularioUsuario implements OnInit {
     if (id === undefined) {
       return;
     }
-    this.usuarioServico.buscarPorId(Number(id)).subscribe({
+    this.usuarios.buscarPorId(Number(id)).subscribe({
       next: (usuario) => this.formulario.patchValue(usuario),
       error: () => void this.router.navigate(['/users']),
     });
@@ -53,7 +53,7 @@ export class PageFormularioUsuario implements OnInit {
     const dados: NovoUsuario = this.formulario.getRawValue();
     const id = this.id();
     const requisicao =
-      id === undefined ? this.usuarioServico.criar(dados) : this.usuarioServico.atualizar(Number(id), dados);
+      id === undefined ? this.usuarios.criar(dados) : this.usuarios.atualizar(Number(id), dados);
 
     this.enviando.set(true);
     requisicao.subscribe({

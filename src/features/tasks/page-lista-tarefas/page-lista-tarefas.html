@@ -3,11 +3,13 @@
   <a matButton="filled" routerLink="/tasks/novo">Nova tarefa</a>
 </div>
 
-@if (carregando()) {
+@if (store.carregando()) {
   <app-indicador-carregando />
-} @else if (tarefasExibidas().length > 0) {
+} @else if (store.erro(); as erro) {
+  <app-mensagem-erro [mensagem]="erro" (tentarNovamente)="carregar()" />
+} @else if (store.tarefasExibidas().length > 0) {
   <ul class="divide-y">
-    @for (item of tarefasExibidas(); track item.tarefa.id) {
+    @for (item of store.tarefasExibidas(); track item.tarefa.id) {
       <li>
         <app-item-tarefa [item]="item" (avancar)="avancarStatus($event)" />
         <div class="flex gap-2 pb-3">

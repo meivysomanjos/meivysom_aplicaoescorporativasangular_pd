@@ -4,7 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
-import { URL_USUARIOS, responderUsuarios } from '@app/core/testing/dados-teste';
+import { URL_USUARIOS, esperarDebounce, responderUsuarios } from '@app/core/testing/dados-teste';
 import { PageListaUsuarios } from './page-lista-usuarios';
 
 describe('PageListaUsuarios', () => {
@@ -28,6 +28,8 @@ describe('PageListaUsuarios', () => {
     campo.value = texto;
     campo.dispatchEvent(new Event('input'));
     await fixture.whenStable();
+    await esperarDebounce();
+    await fixture.whenStable();
   }
 
   it('deve mostrar o indicador enquanto carrega e listar depois da resposta', async () => {
@@ -50,6 +52,17 @@ describe('PageListaUsuarios', () => {
     await fixture.whenStable();
     await buscar('xyz');
     expect(elemento.textContent).toContain('Nenhum usuário encontrado.');
+  });
+
+  it('deve mostrar erro e permitir tentar novamente', async () => {
+    http.expectOne(URL_USUARIOS).flush('erro', { status: 500, statusText: 'Erro' });
+    await fixture.whenStable();
+    expect(elemento.querySelector('[role=alert]')?.textContent).toContain('Não foi possível carregar os usuários.');
+
+    elemento.querySelector<HTMLButtonElement>('app-mensagem-erro button')!.click();
+    responderUsuarios(http);
+    await fixture.whenStable();
+    expect(elemento.querySelectorAll('li').length).toBe(3);
   });
 
   it('deve excluir via DELETE depois de confirmar', async () => {

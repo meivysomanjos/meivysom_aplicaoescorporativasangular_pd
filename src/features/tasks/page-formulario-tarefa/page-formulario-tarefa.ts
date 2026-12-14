@@ -8,8 +8,8 @@ import { MatSelect } from '@angular/material/select';
 import { Router, RouterLink } from '@angular/router';
 import { NovaTarefa, StatusTarefa } from '@app/core/models/tarefa.modelo';
 import { NotificacaoServico } from '@app/core/services/notificacao.servico';
-import { TarefaServico } from '@app/core/services/tarefa.servico';
-import { UsuarioServico } from '@app/core/services/usuario.servico';
+import { TarefasStore } from '@app/core/stores/tarefas.store';
+import { UsuariosStore } from '@app/core/stores/usuarios.store';
 import { semEspacosVazios } from '@shared/validators/sem-espacos-vazios';
 
 interface OpcaoStatus {
@@ -37,8 +37,8 @@ export class PageFormularioTarefa implements OnInit {
   readonly id = input<string>();
 
   private readonly fb = inject(NonNullableFormBuilder);
-  private readonly tarefaServico = inject(TarefaServico);
-  private readonly usuarioServico = inject(UsuarioServico);
+  private readonly tarefas = inject(TarefasStore);
+  private readonly usuariosStore = inject(UsuariosStore);
   private readonly notificacao = inject(NotificacaoServico);
   private readonly router = inject(Router);
 
@@ -47,7 +47,7 @@ export class PageFormularioTarefa implements OnInit {
     { valor: 'em-andamento', rotulo: 'Em andamento' },
     { valor: 'concluida', rotulo: 'Concluída' },
   ];
-  protected readonly usuarios = this.usuarioServico.usuarios;
+  protected readonly usuarios = this.usuariosStore.itens;
 
   protected readonly formulario = this.fb.group({
     titulo: ['', [Validators.required, Validators.minLength(3), semEspacosVazios]],
@@ -60,13 +60,13 @@ export class PageFormularioTarefa implements OnInit {
   protected readonly titulo = computed(() => (this.id() === undefined ? 'Nova tarefa' : 'Editar tarefa'));
 
   ngOnInit(): void {
-    this.usuarioServico.carregar();
+    this.usuariosStore.carregar();
 
     const id = this.id();
     if (id === undefined) {
       return;
     }
-    this.tarefaServico.buscarPorId(Number(id)).subscribe({
+    this.tarefas.buscarPorId(Number(id)).subscribe({
       next: (tarefa) => this.formulario.patchValue(tarefa),
       error: () => void this.router.navigate(['/tasks']),
     });
@@ -86,7 +86,7 @@ export class PageFormularioTarefa implements OnInit {
     const dados: NovaTarefa = { titulo, descricao, status, usuarioId };
     const id = this.id();
     const requisicao =
-      id === undefined ? this.tarefaServico.criar(dados) : this.tarefaServico.atualizar(Number(id), dados);
+      id === undefined ? this.tarefas.criar(dados) : this.tarefas.atualizar(Number(id), dados);
 
     this.enviando.set(true);
     requisicao.subscribe({

@@ -3,10 +3,12 @@
   <a matButton="filled" routerLink="/users/novo">Novo usuário</a>
 </div>
 
-<app-campo-busca rotulo="Buscar usuário" [valor]="filtro()" (buscar)="atualizarFiltro($event)" />
+<app-campo-busca rotulo="Buscar usuário" [valor]="filtro.digitado()" (buscar)="filtro.digitado.set($event)" />
 
-@if (carregando()) {
+@if (store.carregando()) {
   <app-indicador-carregando />
+} @else if (store.erro(); as erro) {
+  <app-mensagem-erro [mensagem]="erro" (tentarNovamente)="store.carregar()" />
 } @else if (usuariosFiltrados().length > 0) {
   <ul class="divide-y">
     @for (usuario of usuariosFiltrados(); track usuario.id) {
