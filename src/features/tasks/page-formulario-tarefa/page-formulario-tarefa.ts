@@ -6,6 +6,7 @@ import { MatError, MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { MatSelect } from '@angular/material/select';
 import { Router, RouterLink } from '@angular/router';
+import { FormularioProtegido } from '@app/core/guards/formulario-alterado.guard';
 import { NovaTarefa, StatusTarefa } from '@app/core/models/tarefa.modelo';
 import { NotificacaoServico } from '@app/core/services/notificacao.servico';
 import { TarefasStore } from '@app/core/stores/tarefas.store';
@@ -33,7 +34,7 @@ interface OpcaoStatus {
   templateUrl: './page-formulario-tarefa.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class PageFormularioTarefa implements OnInit {
+export class PageFormularioTarefa implements OnInit, FormularioProtegido {
   readonly id = input<string>();
 
   private readonly fb = inject(NonNullableFormBuilder);
@@ -72,6 +73,10 @@ export class PageFormularioTarefa implements OnInit {
     });
   }
 
+  formularioAlterado(): boolean {
+    return this.formulario.dirty;
+  }
+
   protected salvar(): void {
     if (this.formulario.invalid) {
       this.formulario.markAllAsTouched();
@@ -91,6 +96,7 @@ export class PageFormularioTarefa implements OnInit {
     this.enviando.set(true);
     requisicao.subscribe({
       next: () => {
+        this.formulario.markAsPristine(); // evita o aviso de alterações ao sair depois de salvar
         this.notificacao.avisar('Tarefa salva com sucesso.');
         void this.router.navigate(['/tasks']);
       },

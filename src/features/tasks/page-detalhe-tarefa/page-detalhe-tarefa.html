@@ -1,0 +1,24 @@
+@if (tarefas.carregando()) {
+  <app-indicador-carregando />
+} @else if (item(); as item) {
+  <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+    <h1 class="text-2xl font-medium">{{ item.tarefa.titulo }}</h1>
+    <div class="flex gap-2">
+      <a matButton="outlined" routerLink="/tasks">Voltar</a>
+      <a matButton="filled" [routerLink]="['/tasks', item.tarefa.id, 'editar']">Editar</a>
+    </div>
+  </div>
+
+  <dl class="grid max-w-md grid-cols-[auto_1fr] items-center gap-x-4 gap-y-2">
+    <dt class="font-medium">Status</dt>
+    <dd><app-selo-status [status]="item.tarefa.status" /></dd>
+    <dt class="font-medium">Responsável</dt>
+    <dd>
+      <a class="underline" [routerLink]="['/users', item.tarefa.usuarioId]">{{ item.responsavel }}</a>
+    </dd>
+    <dt class="font-medium">Descrição</dt>
+    <dd>{{ item.tarefa.descricao || 'Sem descrição.' }}</dd>
+  </dl>
+} @else {
+  <app-estado-vazio mensagem="Tarefa não encontrada." />
+}

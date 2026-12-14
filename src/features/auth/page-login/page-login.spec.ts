@@ -33,6 +33,12 @@ describe('PageLogin', () => {
     await fixture.whenStable();
   }
 
+  it('deve mostrar os usuários de teste disponíveis', () => {
+    const dicas = elemento.querySelector('aside')?.textContent ?? '';
+    expect(dicas).toContain('ana@exemplo.com / 123456');
+    expect(dicas).toContain('bruno@exemplo.com / 123456');
+  });
+
   it('deve validar os campos obrigatórios sem chamar a API', async () => {
     await enviar();
     expect(elemento.textContent).toContain('Informe o e-mail.');

@@ -13,6 +13,7 @@
       <li>
         <app-item-tarefa [item]="item" (avancar)="avancarStatus($event)" />
         <div class="flex gap-2 pb-3">
+          <a matButton="outlined" [routerLink]="['/tasks', item.tarefa.id]">Detalhes</a>
           <a matButton="outlined" [routerLink]="['/tasks', item.tarefa.id, 'editar']">Editar</a>
           <button type="button" matButton="outlined" (click)="excluir(item.tarefa)">Excluir</button>
         </div>

@@ -30,6 +30,25 @@ describe('PageFormularioUsuario', () => {
     campo.dispatchEvent(new Event('input'));
   }
 
+  it('deve indicar alterações só depois que o usuário digita', async () => {
+    await criar();
+    expect(fixture.componentInstance.formularioAlterado()).toBe(false);
+    preencher('input[formControlName=nome]', 'Daniel');
+    expect(fixture.componentInstance.formularioAlterado()).toBe(true);
+  });
+
+  it('deve marcar o formulário como não alterado depois de salvar', async () => {
+    await criar();
+    vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    preencher('input[formControlName=nome]', 'Daniel Rocha');
+    preencher('input[formControlName=email]', 'daniel@exemplo.com');
+    elemento.querySelector<HTMLButtonElement>('button[type=submit]')!.click();
+    http.expectOne({ method: 'POST', url: URL_USUARIOS }).flush({ id: 9, nome: 'Daniel Rocha', email: 'daniel@exemplo.com', ativo: true });
+    await fixture.whenStable();
+
+    expect(fixture.componentInstance.formularioAlterado()).toBe(false);
+  });
+
   it('não deve enviar quando o formulário é inválido', async () => {
     await criar();
     elemento.querySelector<HTMLButtonElement>('button[type=submit]')!.click();

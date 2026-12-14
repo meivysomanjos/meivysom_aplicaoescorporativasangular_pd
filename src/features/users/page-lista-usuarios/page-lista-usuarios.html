@@ -14,7 +14,7 @@
     @for (usuario of usuariosFiltrados(); track usuario.id) {
       <li class="flex flex-wrap items-center gap-3 py-3">
         <div class="grow">
-          <p class="font-medium">{{ usuario.nome }}</p>
+          <a class="font-medium underline" [routerLink]="['/users', usuario.id]">{{ usuario.nome }}</a>
           <p class="text-sm">{{ usuario.email }}</p>
         </div>
         <span

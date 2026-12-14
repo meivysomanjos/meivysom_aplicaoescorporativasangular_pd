@@ -52,6 +52,7 @@ export class AutenticacaoServico {
 
   readonly usuarioLogado = computed<Usuario | null>(() => this.sessao()?.usuario ?? null);
   readonly estaAutenticado = computed<boolean>(() => this.sessao() !== null);
+  readonly token = computed<string | null>(() => this.sessao()?.token ?? null);
 
   entrar(email: string, senha: string): Observable<Usuario> {
     const params = new HttpParams().set('email', email).set('senha', senha);

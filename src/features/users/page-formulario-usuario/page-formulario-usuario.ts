@@ -5,6 +5,7 @@ import { MatCheckbox } from '@angular/material/checkbox';
 import { MatError, MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { Router, RouterLink } from '@angular/router';
+import { FormularioProtegido } from '@app/core/guards/formulario-alterado.guard';
 import { NovoUsuario } from '@app/core/models/usuario.modelo';
 import { NotificacaoServico } from '@app/core/services/notificacao.servico';
 import { UsuariosStore } from '@app/core/stores/usuarios.store';
@@ -16,7 +17,7 @@ import { semEspacosVazios } from '@shared/validators/sem-espacos-vazios';
   templateUrl: './page-formulario-usuario.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class PageFormularioUsuario implements OnInit {
+export class PageFormularioUsuario implements OnInit, FormularioProtegido {
   readonly id = input<string>();
 
   private readonly fb = inject(NonNullableFormBuilder);
@@ -44,6 +45,10 @@ export class PageFormularioUsuario implements OnInit {
     });
   }
 
+  formularioAlterado(): boolean {
+    return this.formulario.dirty;
+  }
+
   protected salvar(): void {
     if (this.formulario.invalid) {
       this.formulario.markAllAsTouched();
@@ -58,6 +63,7 @@ export class PageFormularioUsuario implements OnInit {
     this.enviando.set(true);
     requisicao.subscribe({
       next: () => {
+        this.formulario.markAsPristine(); // evita o aviso de alterações ao sair depois de salvar
         this.notificacao.avisar('Usuário salvo com sucesso.');
         void this.router.navigate(['/users']);
       },

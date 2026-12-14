@@ -1,0 +1,34 @@
+@if (usuarios.carregando()) {
+  <app-indicador-carregando />
+} @else if (usuario(); as usuario) {
+  <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+    <h1 class="text-2xl font-medium">{{ usuario.nome }}</h1>
+    <div class="flex gap-2">
+      <a matButton="outlined" routerLink="/users">Voltar</a>
+      <a matButton="filled" [routerLink]="['/users', usuario.id, 'editar']">Editar</a>
+    </div>
+  </div>
+
+  <dl class="mb-6 grid max-w-md grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+    <dt class="font-medium">E-mail</dt>
+    <dd>{{ usuario.email }}</dd>
+    <dt class="font-medium">Situação</dt>
+    <dd>{{ usuario.ativo ? 'Ativo' : 'Inativo' }}</dd>
+  </dl>
+
+  <h2 class="mb-2 text-xl font-medium">Tarefas do usuário</h2>
+  @if (tarefasDoUsuario().length > 0) {
+    <ul class="divide-y">
+      @for (item of tarefasDoUsuario(); track item.tarefa.id) {
+        <li class="flex flex-wrap items-center gap-3 py-3">
+          <a class="grow underline" [routerLink]="['/tasks', item.tarefa.id]">{{ item.tarefa.titulo }}</a>
+          <app-selo-status [status]="item.tarefa.status" />
+        </li>
+      }
+    </ul>
+  } @else {
+    <app-estado-vazio mensagem="Este usuário não tem tarefas." />
+  }
+} @else {
+  <app-estado-vazio mensagem="Usuário não encontrado." />
+}
