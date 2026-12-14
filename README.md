@@ -52,7 +52,6 @@ npm test
 
 - **Unitários:** arquivos `*.spec.ts` ao lado do código (serviços, stores, guardas, interceptors, componentes).
 - **Integração:** `src/app/integration/` (login, usuários e tarefas), usando um servidor em memória (`src/app/core/testing/backend-falso.ts`). Não precisa do `json-server` rodando.
-- Detalhes dos fluxos validados: [docs/validacao-fluxos.md](docs/validacao-fluxos.md).
 
 ## Estrutura do projeto
 
