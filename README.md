@@ -17,7 +17,6 @@ Requisitos: Node.js 20+ e npm.
 Use **dois terminais**, na raiz do projeto:
 
 ```bash
-# 0. Uma vez só
 npm install
 
 # Terminal 1: API falsa em http://localhost:3000
@@ -144,3 +143,4 @@ A IA(Kiro) foi utilizada como suporte e apoio, pesquisas com configuração do M
 - Gerar testes de integração, fluxo e componentes (foi feita correções depois da criação da v1 de testes com IA)
 - Auxilio na utilização do json-server para gerar uma api fake
 - Como utilizar json-server para fazer login e ter controle de autenticação via token fake
+- Auxilio na criação de docuemntação do projeto do README.md
