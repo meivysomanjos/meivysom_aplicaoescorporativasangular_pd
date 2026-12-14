@@ -1,0 +1,32 @@
+<h1 class="text-2xl font-medium mb-4">{{ titulo() }}</h1>
+
+<form [formGroup]="formulario" (ngSubmit)="salvar()" class="flex max-w-md flex-col gap-2" novalidate>
+  <mat-form-field>
+    <mat-label>Nome</mat-label>
+    <input matInput formControlName="nome" />
+    @if (formulario.controls.nome.hasError('required')) {
+      <mat-error>Informe o nome.</mat-error>
+    } @else if (formulario.controls.nome.hasError('minlength')) {
+      <mat-error>O nome deve ter ao menos 3 caracteres.</mat-error>
+    } @else if (formulario.controls.nome.hasError('espacosVazios')) {
+      <mat-error>O nome não pode conter só espaços.</mat-error>
+    }
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>E-mail</mat-label>
+    <input matInput type="email" formControlName="email" />
+    @if (formulario.controls.email.hasError('required')) {
+      <mat-error>Informe o e-mail.</mat-error>
+    } @else if (formulario.controls.email.hasError('email')) {
+      <mat-error>E-mail inválido.</mat-error>
+    }
+  </mat-form-field>
+
+  <mat-checkbox formControlName="ativo">Usuário ativo</mat-checkbox>
+
+  <div class="flex gap-2 pt-2">
+    <button type="submit" matButton="filled" [disabled]="enviando()">Salvar</button>
+    <a matButton routerLink="/users">Cancelar</a>
+  </div>
+</form>

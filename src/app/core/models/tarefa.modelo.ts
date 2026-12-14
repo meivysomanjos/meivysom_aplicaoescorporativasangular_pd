@@ -7,3 +7,5 @@ export interface Tarefa {
   status: StatusTarefa;
   usuarioId: number;
 }
+
+export type NovaTarefa = Omit<Tarefa, 'id'>;

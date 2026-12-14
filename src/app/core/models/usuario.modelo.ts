@@ -4,3 +4,5 @@ export interface Usuario {
   email: string;
   ativo: boolean;
 }
+
+export type NovoUsuario = Omit<Usuario, 'id'>;

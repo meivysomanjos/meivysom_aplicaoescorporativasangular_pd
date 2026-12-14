@@ -1,8 +1,13 @@
-<h1 class="text-2xl font-medium mb-4">Usuários</h1>
+<div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+  <h1 class="text-2xl font-medium">Usuários</h1>
+  <a matButton="filled" routerLink="/users/novo">Novo usuário</a>
+</div>
 
 <app-campo-busca rotulo="Buscar usuário" [valor]="filtro()" (buscar)="atualizarFiltro($event)" />
 
-@if (usuariosFiltrados().length > 0) {
+@if (carregando()) {
+  <app-indicador-carregando />
+} @else if (usuariosFiltrados().length > 0) {
   <ul class="divide-y">
     @for (usuario of usuariosFiltrados(); track usuario.id) {
       <li class="flex flex-wrap items-center gap-3 py-3">
@@ -19,6 +24,8 @@
         >
           {{ usuario.ativo ? 'Ativo' : 'Inativo' }}
         </span>
+        <a matButton="outlined" [routerLink]="['/users', usuario.id, 'editar']">Editar</a>
+        <button type="button" matButton="outlined" (click)="excluir(usuario)">Excluir</button>
       </li>
     }
   </ul>

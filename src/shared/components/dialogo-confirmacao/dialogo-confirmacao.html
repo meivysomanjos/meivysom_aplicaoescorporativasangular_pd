@@ -1,0 +1,6 @@
+<h2 mat-dialog-title>{{ dados.titulo }}</h2>
+<mat-dialog-content>{{ dados.mensagem }}</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button type="button" matButton [mat-dialog-close]="false">Cancelar</button>
+  <button type="button" matButton="filled" [mat-dialog-close]="true">Confirmar</button>
+</mat-dialog-actions>

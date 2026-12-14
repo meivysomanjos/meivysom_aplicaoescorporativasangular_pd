@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { NotificacaoServico } from '@app/core/services/notificacao.servico';
 import { TarefaServico } from '@app/core/services/tarefa.servico';
 import { UsuarioServico } from '@app/core/services/usuario.servico';
@@ -7,17 +7,18 @@ import { TarefaExibida } from '@app/core/models/tarefa-exibida.modelo';
 import { CampoBusca } from '@shared/components/campo-busca/campo-busca';
 import { CartaoResumo } from '@shared/components/cartao-resumo/cartao-resumo';
 import { EstadoVazio } from '@shared/components/estado-vazio/estado-vazio';
+import { IndicadorCarregando } from '@shared/components/indicador-carregando/indicador-carregando';
 import { ItemTarefa } from '@shared/components/item-tarefa/item-tarefa';
 
 type IndicadorSelecionavel = 'usuarios' | StatusTarefa;
 
 @Component({
   selector: 'app-page-dashboard',
-  imports: [CartaoResumo, CampoBusca, EstadoVazio, ItemTarefa],
+  imports: [CartaoResumo, CampoBusca, EstadoVazio, IndicadorCarregando, ItemTarefa],
   templateUrl: './page-dashboard.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class PageDashboard {
+export class PageDashboard implements OnInit {
   private readonly usuarioServico = inject(UsuarioServico);
   private readonly tarefaServico = inject(TarefaServico);
   private readonly notificacao = inject(NotificacaoServico);
@@ -29,6 +30,7 @@ export class PageDashboard {
 
   protected readonly totalUsuariosAtivos = this.usuarioServico.totalAtivos;
   protected readonly totais = this.tarefaServico.totais;
+  protected readonly carregando = this.tarefaServico.carregando;
 
   protected readonly tarefasExibidas = computed<readonly TarefaExibida[]>(() => {
     const termo = this.filtro().trim().toLowerCase();
@@ -36,6 +38,11 @@ export class PageDashboard {
       .tarefasExibidas()
       .filter((item) => item.tarefa.titulo.toLowerCase().includes(termo));
   });
+
+  ngOnInit(): void {
+    this.usuarioServico.carregar();
+    this.tarefaServico.carregar();
+  }
 
   protected atualizarFiltro(texto: string): void {
     this.filtro.set(texto);
@@ -46,7 +53,8 @@ export class PageDashboard {
   }
 
   protected avancarStatus(id: number): void {
-    this.tarefaServico.avancarStatus(id);
-    this.notificacao.avisar('Status da tarefa atualizado.');
+    this.tarefaServico
+      .avancarStatus(id)
+      .subscribe(() => this.notificacao.avisar('Status da tarefa atualizado.'));
   }
 }

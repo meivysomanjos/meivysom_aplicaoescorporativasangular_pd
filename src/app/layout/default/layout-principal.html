@@ -17,6 +17,11 @@
       Tarefas
     </a>
   </nav>
+  <span class="grow"></span>
+  @if (usuarioLogado(); as usuario) {
+    <span class="mr-2 text-sm">{{ usuario.nome }}</span>
+    <button type="button" matButton (click)="sair()">Sair</button>
+  }
 </mat-toolbar>
 
 <main class="p-4">

@@ -32,7 +32,9 @@
 
   <app-campo-busca rotulo="Buscar tarefa" [valor]="filtro()" (buscar)="atualizarFiltro($event)" />
 
-  @if (tarefasExibidas().length > 0) {
+  @if (carregando()) {
+    <app-indicador-carregando />
+  } @else if (tarefasExibidas().length > 0) {
     <ul class="divide-y">
       @for (item of tarefasExibidas(); track item.tarefa.id) {
         <li>

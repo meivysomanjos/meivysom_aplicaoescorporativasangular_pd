@@ -1,19 +1,29 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import { MatButton } from '@angular/material/button';
+import { MatDialog } from '@angular/material/dialog';
+import { RouterLink } from '@angular/router';
+import { filter, switchMap } from 'rxjs';
 import { Usuario } from '@app/core/models/usuario.modelo';
+import { NotificacaoServico } from '@app/core/services/notificacao.servico';
 import { UsuarioServico } from '@app/core/services/usuario.servico';
 import { CampoBusca } from '@shared/components/campo-busca/campo-busca';
+import { DialogoConfirmacao } from '@shared/components/dialogo-confirmacao/dialogo-confirmacao';
 import { EstadoVazio } from '@shared/components/estado-vazio/estado-vazio';
+import { IndicadorCarregando } from '@shared/components/indicador-carregando/indicador-carregando';
 
 @Component({
   selector: 'app-page-lista-usuarios',
-  imports: [CampoBusca, EstadoVazio],
+  imports: [MatButton, RouterLink, CampoBusca, EstadoVazio, IndicadorCarregando],
   templateUrl: './page-lista-usuarios.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class PageListaUsuarios {
+export class PageListaUsuarios implements OnInit {
   private readonly usuarioServico = inject(UsuarioServico);
+  private readonly notificacao = inject(NotificacaoServico);
+  private readonly dialogo = inject(MatDialog);
 
   protected readonly filtro = signal('');
+  protected readonly carregando = this.usuarioServico.carregando;
 
   protected readonly usuariosFiltrados = computed<readonly Usuario[]>(() => {
     const termo = this.filtro().trim().toLowerCase();
@@ -22,7 +32,27 @@ export class PageListaUsuarios {
       .filter((usuario) => usuario.nome.toLowerCase().includes(termo));
   });
 
+  ngOnInit(): void {
+    this.usuarioServico.carregar();
+  }
+
   protected atualizarFiltro(texto: string): void {
     this.filtro.set(texto);
+  }
+
+  protected excluir(usuario: Usuario): void {
+    this.dialogo
+      .open<DialogoConfirmacao, unknown, boolean>(DialogoConfirmacao, {
+        data: { titulo: 'Excluir usuário', mensagem: `Deseja excluir ${usuario.nome}?` },
+      })
+      .afterClosed()
+      .pipe(
+        filter((confirmado) => confirmado === true),
+        switchMap(() => this.usuarioServico.excluir(usuario.id)),
+      )
+      .subscribe({
+        next: () => this.notificacao.avisar('Usuário excluído.'),
+        error: () => undefined,
+      });
   }
 }

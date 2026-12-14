@@ -1,0 +1,49 @@
+<h1 class="text-2xl font-medium mb-4">{{ titulo() }}</h1>
+
+<form [formGroup]="formulario" (ngSubmit)="salvar()" class="flex max-w-md flex-col gap-2" novalidate>
+  <mat-form-field>
+    <mat-label>Título</mat-label>
+    <input matInput formControlName="titulo" />
+    @if (formulario.controls.titulo.hasError('required')) {
+      <mat-error>Informe o título.</mat-error>
+    } @else if (formulario.controls.titulo.hasError('minlength')) {
+      <mat-error>O título deve ter ao menos 3 caracteres.</mat-error>
+    } @else if (formulario.controls.titulo.hasError('espacosVazios')) {
+      <mat-error>O título não pode conter só espaços.</mat-error>
+    }
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>Descrição</mat-label>
+    <textarea matInput rows="3" formControlName="descricao"></textarea>
+    @if (formulario.controls.descricao.hasError('maxlength')) {
+      <mat-error>A descrição deve ter no máximo 200 caracteres.</mat-error>
+    }
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>Status</mat-label>
+    <mat-select formControlName="status">
+      @for (opcao of opcoesStatus; track opcao.valor) {
+        <mat-option [value]="opcao.valor">{{ opcao.rotulo }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>Responsável</mat-label>
+    <mat-select formControlName="usuarioId">
+      @for (usuario of usuarios(); track usuario.id) {
+        <mat-option [value]="usuario.id">{{ usuario.nome }}</mat-option>
+      }
+    </mat-select>
+    @if (formulario.controls.usuarioId.hasError('required')) {
+      <mat-error>Selecione o responsável.</mat-error>
+    }
+  </mat-form-field>
+
+  <div class="flex gap-2 pt-2">
+    <button type="submit" matButton="filled" [disabled]="enviando()">Salvar</button>
+    <a matButton routerLink="/tasks">Cancelar</a>
+  </div>
+</form>
