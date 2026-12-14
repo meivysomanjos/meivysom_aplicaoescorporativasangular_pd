@@ -6,6 +6,7 @@ import { filter, switchMap } from 'rxjs';
 import { Usuario } from '@app/core/models/usuario.modelo';
 import { NotificacaoServico } from '@app/core/services/notificacao.servico';
 import { UsuariosStore } from '@app/core/stores/usuarios.store';
+import { TabelaUsuarios } from '../tabela-usuarios/tabela-usuarios';
 import { CampoBusca } from '@shared/components/campo-busca/campo-busca';
 import { DialogoConfirmacao } from '@shared/components/dialogo-confirmacao/dialogo-confirmacao';
 import { EstadoVazio } from '@shared/components/estado-vazio/estado-vazio';
@@ -15,7 +16,7 @@ import { criarFiltroComAtraso } from '@shared/utils/filtro-com-atraso';
 
 @Component({
   selector: 'app-page-lista-usuarios',
-  imports: [MatButton, RouterLink, CampoBusca, EstadoVazio, IndicadorCarregando, MensagemErro],
+  imports: [MatButton, RouterLink, CampoBusca, EstadoVazio, IndicadorCarregando, MensagemErro, TabelaUsuarios],
   templateUrl: './page-lista-usuarios.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -47,7 +48,7 @@ export class PageListaUsuarios implements OnInit {
       )
       .subscribe({
         next: () => this.notificacao.avisar('Usuário excluído.'),
-        error: () => undefined, // o interceptor já avisou o usuário
+        error: () => undefined,
       });
   }
 }

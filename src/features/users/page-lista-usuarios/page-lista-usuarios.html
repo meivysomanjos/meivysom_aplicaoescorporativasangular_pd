@@ -10,27 +10,7 @@
 } @else if (store.erro(); as erro) {
   <app-mensagem-erro [mensagem]="erro" (tentarNovamente)="store.carregar()" />
 } @else if (usuariosFiltrados().length > 0) {
-  <ul class="divide-y">
-    @for (usuario of usuariosFiltrados(); track usuario.id) {
-      <li class="flex flex-wrap items-center gap-3 py-3">
-        <div class="grow">
-          <a class="font-medium underline" [routerLink]="['/users', usuario.id]">{{ usuario.nome }}</a>
-          <p class="text-sm">{{ usuario.email }}</p>
-        </div>
-        <span
-          class="inline-block rounded-full px-2 py-0.5 text-sm"
-          [class.bg-green-100]="usuario.ativo"
-          [class.text-green-900]="usuario.ativo"
-          [class.bg-gray-200]="!usuario.ativo"
-          [class.text-gray-900]="!usuario.ativo"
-        >
-          {{ usuario.ativo ? 'Ativo' : 'Inativo' }}
-        </span>
-        <a matButton="outlined" [routerLink]="['/users', usuario.id, 'editar']">Editar</a>
-        <button type="button" matButton="outlined" (click)="excluir(usuario)">Excluir</button>
-      </li>
-    }
-  </ul>
+  <app-tabela-usuarios [usuarios]="usuariosFiltrados()" (excluir)="excluir($event)" />
 } @else {
   <app-estado-vazio mensagem="Nenhum usuário encontrado." />
 }

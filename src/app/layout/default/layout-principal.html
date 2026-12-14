@@ -1,29 +1,61 @@
-<mat-toolbar color="primary">
+<a
+  href="#conteudo"
+  class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-2 focus:text-black"
+>
+  Ir para o conteúdo
+</a>
+
+<mat-toolbar
+  style="
+    --mat-toolbar-container-background-color: var(--mat-sys-primary);
+    --mat-toolbar-container-text-color: var(--mat-sys-on-primary);
+    --mat-icon-button-icon-color: var(--mat-sys-on-primary);
+    --mat-button-text-label-text-color: var(--mat-sys-on-primary);
+  "
+>
+  @if (ehCelular()) {
+    <button type="button" matIconButton aria-label="Abrir menu" (click)="menu.toggle()">
+      <mat-icon aria-hidden="true">menu</mat-icon>
+    </button>
+  }
   <span>{{ titulo }}</span>
-  <nav aria-label="Navegação principal" class="ml-4 flex gap-1">
-    <a
-      matButton
-      routerLink="/"
-      routerLinkActive="font-bold underline"
-      ariaCurrentWhenActive="page"
-      [routerLinkActiveOptions]="{ exact: true }"
-    >
-      Dashboard
-    </a>
-    <a matButton routerLink="/users" routerLinkActive="font-bold underline" ariaCurrentWhenActive="page">
-      Usuários
-    </a>
-    <a matButton routerLink="/tasks" routerLinkActive="font-bold underline" ariaCurrentWhenActive="page">
-      Tarefas
-    </a>
-  </nav>
   <span class="grow"></span>
   @if (usuarioLogado(); as usuario) {
-    <span class="mr-2 text-sm">{{ usuario.nome }}</span>
+    <span class="mr-2 hidden text-sm sm:inline">{{ usuario.nome }}</span>
     <button type="button" matButton (click)="sair()">Sair</button>
   }
 </mat-toolbar>
 
-<main class="p-4">
-  <router-outlet />
-</main>
+<mat-sidenav-container class="min-h-[calc(100vh-64px)]">
+  <mat-sidenav
+    #menu
+    [mode]="ehCelular() ? 'over' : 'side'"
+    [opened]="!ehCelular()"
+    style="--mat-sidenav-container-width: 14rem"
+  >
+    <nav aria-label="Navegação principal">
+      <mat-nav-list>
+        @for (item of itensMenu; track item.rota) {
+          <a
+            mat-list-item
+            [routerLink]="item.rota"
+            routerLinkActive
+            #ativo="routerLinkActive"
+            [routerLinkActiveOptions]="{ exact: item.exato }"
+            [activated]="ativo.isActive"
+            [attr.aria-current]="ativo.isActive ? 'page' : null"
+            (click)="ehCelular() && menu.close()"
+          >
+            {{ item.rotulo }}
+          </a>
+        }
+      </mat-nav-list>
+    </nav>
+  </mat-sidenav>
+
+  <mat-sidenav-content>
+    <main id="conteudo" tabindex="-1" class="p-4">
+      <router-outlet />
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>

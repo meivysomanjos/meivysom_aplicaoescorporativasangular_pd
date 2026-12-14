@@ -37,14 +37,14 @@ describe('PageListaUsuarios', () => {
     responderUsuarios(http);
     await fixture.whenStable();
     expect(elemento.querySelector('app-indicador-carregando')).toBeNull();
-    expect(elemento.querySelectorAll('li').length).toBe(3);
+    expect(elemento.querySelectorAll('tr[mat-row]').length).toBe(3);
   });
 
   it('deve filtrar por nome', async () => {
     responderUsuarios(http);
     await fixture.whenStable();
     await buscar('bruno');
-    expect(elemento.querySelectorAll('li').length).toBe(1);
+    expect(elemento.querySelectorAll('tr[mat-row]').length).toBe(1);
   });
 
   it('deve mostrar estado vazio sem resultados', async () => {
@@ -62,7 +62,7 @@ describe('PageListaUsuarios', () => {
     elemento.querySelector<HTMLButtonElement>('app-mensagem-erro button')!.click();
     responderUsuarios(http);
     await fixture.whenStable();
-    expect(elemento.querySelectorAll('li').length).toBe(3);
+    expect(elemento.querySelectorAll('tr[mat-row]').length).toBe(3);
   });
 
   it('deve excluir via DELETE depois de confirmar', async () => {
@@ -70,11 +70,11 @@ describe('PageListaUsuarios', () => {
     await fixture.whenStable();
     vi.spyOn(TestBed.inject(MatDialog), 'open').mockReturnValue({ afterClosed: () => of(true) } as never);
 
-    const excluir = Array.from(elemento.querySelectorAll<HTMLButtonElement>('li button'))[0]!;
+    const excluir = Array.from(elemento.querySelectorAll<HTMLButtonElement>('tr[mat-row] button'))[0]!;
     excluir.click();
     http.expectOne({ method: 'DELETE', url: `${URL_USUARIOS}/1` }).flush(null);
     await fixture.whenStable();
 
-    expect(elemento.querySelectorAll('li').length).toBe(2);
+    expect(elemento.querySelectorAll('tr[mat-row]').length).toBe(2);
   });
 });
