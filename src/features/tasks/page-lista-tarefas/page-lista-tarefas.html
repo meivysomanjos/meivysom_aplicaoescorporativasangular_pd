@@ -1,0 +1,13 @@
+<h1 class="text-2xl font-medium mb-4">Tarefas</h1>
+
+@if (tarefasExibidas().length > 0) {
+  <ul class="divide-y">
+    @for (item of tarefasExibidas(); track item.tarefa.id) {
+      <li>
+        <app-item-tarefa [item]="item" (avancar)="avancarStatus($event)" />
+      </li>
+    }
+  </ul>
+} @else {
+  <app-estado-vazio mensagem="Nenhuma tarefa cadastrada." />
+}

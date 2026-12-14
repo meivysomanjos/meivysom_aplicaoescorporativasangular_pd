@@ -9,19 +9,19 @@
   />
   <app-cartao-resumo
     rotulo="Tarefas pendentes"
-    [valor]="totalPendentes()"
+    [valor]="totais().pendente"
     [selecionado]="selecionado() === 'pendente'"
     (clicado)="alternarSelecao('pendente')"
   />
   <app-cartao-resumo
     rotulo="Tarefas em andamento"
-    [valor]="totalEmAndamento()"
+    [valor]="totais()['em-andamento']"
     [selecionado]="selecionado() === 'em-andamento'"
     (clicado)="alternarSelecao('em-andamento')"
   />
   <app-cartao-resumo
     rotulo="Tarefas concluídas"
-    [valor]="totalConcluidas()"
+    [valor]="totais().concluida"
     [selecionado]="selecionado() === 'concluida'"
     (clicado)="alternarSelecao('concluida')"
   />
@@ -35,17 +35,8 @@
   @if (tarefasExibidas().length > 0) {
     <ul class="divide-y">
       @for (item of tarefasExibidas(); track item.tarefa.id) {
-        <li class="flex flex-wrap items-center gap-3 py-3">
-          <div class="grow">
-            <p class="font-medium">{{ item.tarefa.titulo }}</p>
-            <p class="text-sm">Responsável: {{ item.responsavel }}</p>
-          </div>
-          <app-selo-status [status]="item.tarefa.status" />
-          @if (item.tarefa.status !== 'concluida') {
-            <button type="button" matButton="outlined" (click)="avancarStatus(item.tarefa.id)">
-              Avançar status
-            </button>
-          }
+        <li>
+          <app-item-tarefa [item]="item" (avancar)="avancarStatus($event)" />
         </li>
       }
     </ul>

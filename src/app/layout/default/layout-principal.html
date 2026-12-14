@@ -1,7 +1,21 @@
 <mat-toolbar color="primary">
   <span>{{ titulo }}</span>
-  <nav aria-label="Navegação principal" class="ml-4">
-    <a matButton routerLink="/">Dashboard</a>
+  <nav aria-label="Navegação principal" class="ml-4 flex gap-1">
+    <a
+      matButton
+      routerLink="/"
+      routerLinkActive="font-bold underline"
+      ariaCurrentWhenActive="page"
+      [routerLinkActiveOptions]="{ exact: true }"
+    >
+      Dashboard
+    </a>
+    <a matButton routerLink="/users" routerLinkActive="font-bold underline" ariaCurrentWhenActive="page">
+      Usuários
+    </a>
+    <a matButton routerLink="/tasks" routerLinkActive="font-bold underline" ariaCurrentWhenActive="page">
+      Tarefas
+    </a>
   </nav>
 </mat-toolbar>
 
