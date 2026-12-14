@@ -1,0 +1,13 @@
+<span [class]="classes()">
+  @switch (status()) {
+    @case ('pendente') {
+      Pendente
+    }
+    @case ('em-andamento') {
+      Em andamento
+    }
+    @case ('concluida') {
+      Concluída
+    }
+  }
+</span>

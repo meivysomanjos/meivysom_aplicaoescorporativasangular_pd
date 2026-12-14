@@ -5,6 +5,6 @@ export const routes: Routes = [
     path: '',
     title: 'Dashboard',
     loadComponent: () =>
-      import('@features/dashboard/pagina-dashboard/pagina-dashboard').then((m) => m.PaginaDashboard),
+      import('@features/dashboard/page-dashboard/page-dashboard').then((m) => m.PageDashboard),
   },
 ];

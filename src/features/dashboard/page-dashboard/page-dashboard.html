@@ -1,0 +1,55 @@
+<h1 class="text-2xl font-medium mb-4">{{ titulo }}</h1>
+
+<section aria-label="Indicadores" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-6">
+  <app-cartao-resumo
+    rotulo="Usuários ativos"
+    [valor]="totalUsuariosAtivos()"
+    [selecionado]="selecionado() === 'usuarios'"
+    (clicado)="alternarSelecao('usuarios')"
+  />
+  <app-cartao-resumo
+    rotulo="Tarefas pendentes"
+    [valor]="totalPendentes()"
+    [selecionado]="selecionado() === 'pendente'"
+    (clicado)="alternarSelecao('pendente')"
+  />
+  <app-cartao-resumo
+    rotulo="Tarefas em andamento"
+    [valor]="totalEmAndamento()"
+    [selecionado]="selecionado() === 'em-andamento'"
+    (clicado)="alternarSelecao('em-andamento')"
+  />
+  <app-cartao-resumo
+    rotulo="Tarefas concluídas"
+    [valor]="totalConcluidas()"
+    [selecionado]="selecionado() === 'concluida'"
+    (clicado)="alternarSelecao('concluida')"
+  />
+</section>
+
+<section aria-labelledby="titulo-tarefas">
+  <h2 id="titulo-tarefas" class="text-xl font-medium mb-2">Tarefas</h2>
+
+  <app-campo-busca rotulo="Buscar tarefa" [valor]="filtro()" (buscar)="atualizarFiltro($event)" />
+
+  @if (tarefasExibidas().length > 0) {
+    <ul class="divide-y">
+      @for (item of tarefasExibidas(); track item.tarefa.id) {
+        <li class="flex flex-wrap items-center gap-3 py-3">
+          <div class="grow">
+            <p class="font-medium">{{ item.tarefa.titulo }}</p>
+            <p class="text-sm">Responsável: {{ item.responsavel }}</p>
+          </div>
+          <app-selo-status [status]="item.tarefa.status" />
+          @if (item.tarefa.status !== 'concluida') {
+            <button type="button" matButton="outlined" (click)="avancarStatus(item.tarefa.id)">
+              Avançar status
+            </button>
+          }
+        </li>
+      }
+    </ul>
+  } @else {
+    <app-estado-vazio mensagem="Nenhuma tarefa encontrada." />
+  }
+</section>

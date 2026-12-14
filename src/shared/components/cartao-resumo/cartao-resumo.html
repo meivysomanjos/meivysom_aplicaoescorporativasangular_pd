@@ -1,0 +1,13 @@
+<mat-card appearance="outlined" [class.border-blue-700]="selecionado()" [class.border-2]="selecionado()">
+  <mat-card-content>
+    <button
+      type="button"
+      class="w-full text-left cursor-pointer"
+      [attr.aria-pressed]="selecionado()"
+      (click)="clicado.emit()"
+    >
+      <span class="block text-sm">{{ rotulo() }}</span>
+      <span class="block text-3xl" [class.font-bold]="selecionado()">{{ valor() }}</span>
+    </button>
+  </mat-card-content>
+</mat-card>
